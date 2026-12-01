@@ -3,7 +3,7 @@ var hostBusy = false;
 var hostBackground = false;
 var TOOL_GROUPS = [
   {label:"测量统计",ids:["dimension","lineLength"]},
-  {label:"绘图加工",ids:["flange","coneFrustum","randomFill","parametricArc","spiral","distributeAlongPath","fourWayMirror","divideCurve"]},
+  {label:"绘图加工",ids:["flange","coneFrustum","randomFill","parametricArc","twoPointArc","spiral","distributeAlongPath","fourWayMirror","divideCurve"]},
   {label:"文本处理",ids:["replaceText"]},
   {label:"文件导出",ids:["batchExportTopItems","saveAsAI3"]}
 ];
@@ -14,6 +14,7 @@ var TOOL_DESCRIPTIONS = {
   coneFrustum:"从直径和高度计算圆台的平面展开图。",
   randomFill:"将选中的图形随机缩放、旋转并填入容器。",
   parametricArc:"按宽度和高度绘制圆弧。",
+  twoPointArc:"以选中的端点绘制独立圆弧，保留原路径。",
   spiral:"以圈数、间距或目标直径构建螺旋线。",
   distributeAlongPath:"将图形沿曲线或折线规律排布。",
   fourWayMirror:"围绕指定轴线生成对称图形。",
@@ -97,7 +98,7 @@ function validatePanel(panel) {
   };
 
   var nav = document.getElementById("tabBar"), content = document.getElementById("contentArea");
-  nav.innerHTML = '<div class="brand-row"><div class="brand-symbol" aria-hidden="true">Ai</div><div class="brand"><strong>设计工具箱</strong><span>DESIGN TOOLKIT</span></div><span class="version-tag">1.3</span></div>' +
+  nav.innerHTML = '<div class="brand-row"><div class="brand-symbol" aria-hidden="true">Ai</div><div class="brand"><strong>设计工具箱</strong><span>DESIGN TOOLKIT</span></div><span class="version-tag">1.4</span></div>' +
     '<div class="tool-switch"><label class="sr-only" for="toolSelect">选择工具</label><select id="toolSelect" class="tool-select"></select><button type="button" class="icon-btn" id="browseTools" title="查找全部工具" aria-label="查找全部工具" aria-expanded="false">⌕</button></div>' +
     '<nav class="quick-nav" aria-label="常用工具"><button type="button" data-tool="dimension">尺寸标注</button><button type="button" data-tool="lineLength">线长统计</button><button type="button" data-tool="flange">拼接折边</button></nav>' +
     '<div id="toolDrawer" class="tool-drawer" hidden><label class="sr-only" for="toolSearch">搜索工具</label><input type="search" id="toolSearch" placeholder="搜索工具名称…"/><div id="toolList"></div><p id="noTools" class="field-note" hidden>没有匹配的工具</p></div>';

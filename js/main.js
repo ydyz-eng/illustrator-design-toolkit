@@ -45,8 +45,9 @@ function reloadJSX(callback) {
     // Keep evalFile at the host's top level: wrapping it in a function can put
     // imported declarations in that function's scope, losing them after return.
     // The last expression supplies CEP's result while capture state stays global.
-    var script = 'var _aiToolsJsxLoadStatus="ok";try{$.evalFile(' + jsxQuote(jsxFile) + ');$.evalFile(' + jsxQuote(extRoot + "/jsx/dimension-pick.jsx") + ');' +
+    var script = 'var _aiToolsJsxLoadStatus="ok";try{$.evalFile(' + jsxQuote(jsxFile) + ');$.evalFile(' + jsxQuote(extRoot + "/jsx/dimension-pick.jsx") + ');$.evalFile(' + jsxQuote(extRoot + "/jsx/TwoPointArc_KeepLine.jsx") + ');' +
       'if(typeof toolDimension!=="function"||typeof toolDimensionPickBegin!=="function"||typeof toolDimensionPickStatus!=="function"||typeof toolDimensionPickPoll!=="function"||typeof toolDimensionPickFinish!=="function"||typeof toolDimensionPickCancel!=="function")throw new Error("尺寸标注脚本未完整加载");' +
+      'if(typeof toolTwoPointArc!=="function")throw new Error("两点圆弧脚本未完整加载");' +
       '}catch(_aiToolsLoadError){_aiToolsJsxLoadStatus=String(_aiToolsLoadError);}_aiToolsJsxLoadStatus;';
     csInterface.evalScript(script, function (result) {
       if (callback) callback(result === "ok" ? null : "工具脚本加载失败：" + result);
@@ -1383,6 +1384,32 @@ var TOOLS = [
           try { var data = parseEvalJson(result); if (data.error) { setStatus("err", data.error); return; }
             document.getElementById("arc-radius").textContent = data.radius + " mm"; document.getElementById("arc-result").classList.add("visible"); setStatus("ok", "圆弧生成完成");
           } catch (e) { setStatus("err", "生成圆弧失败：" + e.message); }
+        });
+      });
+    }
+  }
+
+  ,{
+    id: "twoPointArc",
+    name: "两点圆弧（保留原线）",
+    buildPanel: function (container) {
+      container.innerHTML = `
+        <p class="hint">选中一条两点开放路径，或用直接选择工具（A）选中同一路径的两个相邻锚点。</p>
+        <button class="btn" id="two-point-arc-run">打开圆弧设置</button>
+      `;
+      document.getElementById("two-point-arc-run").addEventListener("click", function () {
+        var button = this;
+        button.disabled = true;
+        setStatus("busy", "正在设置两点圆弧…");
+        csInterface.evalScript("toolTwoPointArc()", function (result) {
+          button.disabled = false;
+          try {
+            var data = parseEvalJson(result);
+            if (data.error) { setStatus("err", data.error); return; }
+            if (data.cancelled) { setStatus("", "已取消绘制"); return; }
+            if (!data.created) throw new Error("未收到生成结果");
+            setStatus("ok", "圆弧生成完成");
+          } catch (error) { setStatus("err", "两点圆弧执行失败：" + error.message); }
         });
       });
     }

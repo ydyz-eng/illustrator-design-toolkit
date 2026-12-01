@@ -5,7 +5,7 @@ $ErrorActionPreference = 'Stop'
 function Get-ToolboxRequiredFiles {
     @('CSXS\manifest.xml', 'index.html', 'css\style.css', 'js\CSInterface.js',
       'js\main.js', 'js\dimension.js', 'js\dimension-poll.js', 'js\app.js',
-      'jsx\tools.jsx', 'jsx\dimension-pick.jsx')
+      'jsx\tools.jsx', 'jsx\dimension-pick.jsx', 'jsx\TwoPointArc_KeepLine.jsx')
 }
 
 function Get-ToolboxReparseTag([string] $LiteralPath) {
